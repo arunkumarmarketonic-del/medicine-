@@ -1,0 +1,6 @@
+{
+  "name": "Arogya Care Pharmacy – Digital V-Card & Inventory",
+  "description": "Single-store medical store Digital V-Card, public medicine availability directory, drug licence and pharmacist profile, QR standee generator, and Firebase + Google Sheets admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

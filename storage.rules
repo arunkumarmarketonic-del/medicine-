@@ -1,0 +1,37 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'arunkumarmarketonic@gmail.com';
+    }
+
+    function isValidImage() {
+      return request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp|svg\\+xml)');
+    }
+
+    function isValidDoc() {
+      return request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType.matches('(application/pdf|image/(jpeg|png|webp))');
+    }
+
+    // Public branding, gallery, services, pharmacist photos
+    match /public/{folder}/{allPaths=**} {
+      allow read: if folder in ['branding', 'gallery', 'services', 'pharmacists'];
+      allow write: if isAdmin() && isValidImage();
+    }
+
+    // Protected drug licence documents — admin read/write only
+    match /private/licences/{allPaths=**} {
+      allow read: if isAdmin();
+      allow write: if isAdmin() && isValidDoc();
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,412 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized single-store administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner_admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Public medical store profile and Digital V-Card copy.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "establishmentYear": { "type": "string", "maxLength": 10 },
+        "address": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pinCode": { "type": "string", "maxLength": 12 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "coverImageUrl": { "type": "string", "maxLength": 1000 },
+        "aboutTitle": { "type": "string", "maxLength": 150 },
+        "aboutText": { "type": "string", "maxLength": 2000 },
+        "medicineDisclaimer": { "type": "string", "maxLength": 1000 },
+        "prescriptionDisclaimer": { "type": "string", "maxLength": 1000 },
+        "privacyPolicy": { "type": "string", "maxLength": 4000 },
+        "termsConditions": { "type": "string", "maxLength": 4000 },
+        "footerNote": { "type": "string", "maxLength": 400 },
+        "headerLayout": { "type": "string", "enum": ["classic", "minimal", "centered"] },
+        "footerLayout": { "type": "string", "enum": ["standard", "compact"] },
+        "publicVisibility": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeName", "tagline", "address", "state", "updatedAt"]
+    },
+    "BrandingSettings": {
+      "title": "BrandingSettings",
+      "description": "Dynamic theme colors, typography, and surface radius settings.",
+      "type": "object",
+      "properties": {
+        "primaryColor": { "type": "string", "maxLength": 20 },
+        "secondaryColor": { "type": "string", "maxLength": 20 },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "backgroundColor": { "type": "string", "maxLength": 20 },
+        "cardColor": { "type": "string", "maxLength": 20 },
+        "textColor": { "type": "string", "maxLength": 20 },
+        "secondaryTextColor": { "type": "string", "maxLength": 20 },
+        "fontFamily": { "type": "string", "enum": ["Plus Jakarta Sans", "DM Sans", "Manrope", "Outfit"] },
+        "cardRadius": { "type": "number" },
+        "buttonRadius": { "type": "number" },
+        "shadowStyle": { "type": "string", "enum": ["none", "soft", "elevated"] },
+        "defaultDarkMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["primaryColor", "secondaryColor", "accentColor", "updatedAt"]
+    },
+    "ContactSettings": {
+      "title": "ContactSettings",
+      "description": "Public phone, WhatsApp, email, and map links for the store.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "maxLength": 30 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 150 },
+        "googleMapsUrl": { "type": "string", "maxLength": 1000 },
+        "websiteUrl": { "type": "string", "maxLength": 500 },
+        "instagramUrl": { "type": "string", "maxLength": 500 },
+        "facebookUrl": { "type": "string", "maxLength": 500 },
+        "youtubeUrl": { "type": "string", "maxLength": 500 },
+        "twitterUrl": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phone", "whatsapp", "email", "updatedAt"]
+    },
+    "SeoSettings": {
+      "title": "SeoSettings",
+      "description": "Dynamic SEO metadata and OpenGraph tags.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "metaDescription": { "type": "string", "maxLength": 300 },
+        "keywords": { "type": "string", "maxLength": 400 },
+        "canonicalUrl": { "type": "string", "maxLength": 500 },
+        "ogTitle": { "type": "string", "maxLength": 120 },
+        "ogDescription": { "type": "string", "maxLength": 300 },
+        "ogImage": { "type": "string", "maxLength": 1000 },
+        "businessName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "metaDescription", "updatedAt"]
+    },
+    "WorkingHoursSettings": {
+      "title": "WorkingHoursSettings",
+      "description": "Opening hours, timezone, break times, and holiday closure flags.",
+      "type": "object",
+      "properties": {
+        "timezone": { "type": "string", "maxLength": 60 },
+        "isConfigured": { "type": "boolean" },
+        "isTemporarilyClosed": { "type": "boolean" },
+        "holidayNotice": { "type": "string", "maxLength": 300 },
+        "days": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["timezone", "isConfigured", "updatedAt"]
+    },
+    "PwaSettings": {
+      "title": "PwaSettings",
+      "description": "Progressive Web App install metadata.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string", "maxLength": 80 },
+        "shortName": { "type": "string", "maxLength": 16 },
+        "description": { "type": "string", "maxLength": 300 },
+        "themeColor": { "type": "string", "maxLength": 20 },
+        "backgroundColor": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appName", "shortName", "updatedAt"]
+    },
+    "StockMetaSettings": {
+      "title": "StockMetaSettings",
+      "description": "Stock review schedule, low-stock threshold, and public field visibility toggles.",
+      "type": "object",
+      "properties": {
+        "lastStockUpdatedAt": { "type": "string", "maxLength": 60 },
+        "nextReviewDate": { "type": "string", "maxLength": 60 },
+        "reviewFrequencyDays": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "showBatchPublicly": { "type": "boolean" },
+        "showCommercialRatesPublicly": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lowStockThreshold", "reviewFrequencyDays", "updatedAt"]
+    },
+    "GoogleSheetsConfig": {
+      "title": "GoogleSheetsConfig",
+      "description": "Admin-only Google Sheets metadata (never stores OAuth tokens).",
+      "type": "object",
+      "properties": {
+        "spreadsheetId": { "type": "string", "maxLength": 200 },
+        "spreadsheetName": { "type": "string", "maxLength": 200 },
+        "spreadsheetUrl": { "type": "string", "maxLength": 600 },
+        "sheetName": { "type": "string", "maxLength": 120 },
+        "connectedEmail": { "type": "string", "maxLength": 200 },
+        "lastSyncedAt": { "type": "string", "maxLength": 60 },
+        "syncStatus": { "type": "string", "enum": ["connected", "disconnected", "error"] },
+        "syncSchedule": { "type": "string", "enum": ["manual", "daily", "weekly"] },
+        "nextScheduledSync": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["syncStatus", "updatedAt"]
+    },
+    "Licence": {
+      "title": "Licence",
+      "description": "Drug Licence details displayed per store policy.",
+      "type": "object",
+      "properties": {
+        "licenceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "licenceNumber": { "type": "string", "maxLength": 100 },
+        "licenceType": { "type": "string", "maxLength": 120 },
+        "formNumber": { "type": "string", "maxLength": 60 },
+        "holderName": { "type": "string", "maxLength": 150 },
+        "issuingAuthority": { "type": "string", "maxLength": 200 },
+        "issueDate": { "type": "string", "maxLength": 30 },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "premisesAddress": { "type": "string", "maxLength": 300 },
+        "documentUrl": { "type": "string", "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "verificationStatus": { "type": "string", "enum": ["pending_review", "admin_verified", "renewal_due"] },
+        "publicVisibility": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["licenceId", "licenceNumber", "licenceType", "formNumber", "publicVisibility", "updatedAt"]
+    },
+    "Pharmacist": {
+      "title": "Pharmacist",
+      "description": "Registered Pharmacist public profile.",
+      "type": "object",
+      "properties": {
+        "pharmacistId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "registrationNumber": { "type": "string", "maxLength": 80 },
+        "registrationCouncil": { "type": "string", "maxLength": 160 },
+        "qualification": { "type": "string", "maxLength": 120 },
+        "workingStatus": { "type": "string", "enum": ["Active", "On Leave", "Inactive"] },
+        "description": { "type": "string", "maxLength": 800 },
+        "publicVisibility": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pharmacistId", "fullName", "registrationNumber", "publicVisibility", "updatedAt"]
+    },
+    "Medicine": {
+      "title": "Medicine",
+      "description": "Medicine stock record synchronized between Firestore and Google Sheets.",
+      "type": "object",
+      "properties": {
+        "medicineId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "medicineName": { "type": "string", "maxLength": 180 },
+        "brandName": { "type": "string", "maxLength": 140 },
+        "genericName": { "type": "string", "maxLength": 180 },
+        "composition": { "type": "string", "maxLength": 300 },
+        "manufacturer": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 100 },
+        "strength": { "type": "string", "maxLength": 60 },
+        "dosageForm": { "type": "string", "maxLength": 60 },
+        "packSize": { "type": "string", "maxLength": 60 },
+        "availableQuantity": { "type": "number" },
+        "stockUnit": { "type": "string", "maxLength": 40 },
+        "availabilityStatus": { "type": "string", "enum": ["Available", "Limited Stock", "Out of Stock", "Expired"] },
+        "mrp": { "type": "number" },
+        "batchNumber": { "type": "string", "maxLength": 60 },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "ptr": { "type": "number" },
+        "ptc": { "type": "number" },
+        "prescriptionRequired": { "type": "boolean" },
+        "publicVisibility": { "type": "boolean" },
+        "updatedSource": { "type": "string", "enum": ["Firebase_Admin", "Google_Sheets", "Bulk_Import"] },
+        "lastSyncedAt": { "type": "string", "maxLength": 60 },
+        "lastSyncedHash": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["medicineId", "medicineName", "availableQuantity", "availabilityStatus", "publicVisibility", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Medicine taxonomy category.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "displayOrder": { "type": "number" },
+        "publicVisibility": { "type": "boolean" }
+      },
+      "required": ["categoryId", "name", "publicVisibility"]
+    },
+    "Manufacturer": {
+      "title": "Manufacturer",
+      "description": "Pharmaceutical manufacturer directory entry.",
+      "type": "object",
+      "properties": {
+        "manufacturerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "country": { "type": "string", "maxLength": 80 },
+        "publicVisibility": { "type": "boolean" }
+      },
+      "required": ["manufacturerId", "name", "publicVisibility"]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Pharmacy service item displayed publicly.",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "icon": { "type": "string", "maxLength": 50 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "buttonText": { "type": "string", "maxLength": 60 },
+        "buttonUrl": { "type": "string", "maxLength": 500 },
+        "publicVisibility": { "type": "boolean" },
+        "displayOrder": { "type": "number" }
+      },
+      "required": ["serviceId", "title", "description", "publicVisibility", "displayOrder"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Store gallery image item.",
+      "type": "object",
+      "properties": {
+        "imageId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "publicVisibility": { "type": "boolean" },
+        "displayOrder": { "type": "number" }
+      },
+      "required": ["imageId", "title", "imageUrl", "publicVisibility", "displayOrder"]
+    },
+    "WebsiteSection": {
+      "title": "WebsiteSection",
+      "description": "Dynamic section builder item.",
+      "type": "object",
+      "properties": {
+        "sectionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 150 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "icon": { "type": "string", "maxLength": 50 },
+        "buttonText": { "type": "string", "maxLength": 60 },
+        "buttonUrl": { "type": "string", "maxLength": 500 },
+        "backgroundColor": { "type": "string", "maxLength": 20 },
+        "textColor": { "type": "string", "maxLength": 20 },
+        "layoutType": { "type": "string", "enum": ["centered", "split-left", "split-right", "banner"] },
+        "publicVisibility": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "isDraft": { "type": "boolean" }
+      },
+      "required": ["sectionId", "title", "layoutType", "publicVisibility", "displayOrder"]
+    },
+    "NavigationItem": {
+      "title": "NavigationItem",
+      "description": "Header navigation item.",
+      "type": "object",
+      "properties": {
+        "navigationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 40 },
+        "href": { "type": "string", "maxLength": 200 },
+        "displayOrder": { "type": "number" },
+        "publicVisibility": { "type": "boolean" }
+      },
+      "required": ["navigationId", "label", "href", "displayOrder", "publicVisibility"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Admin-only audit trail entry.",
+      "type": "object",
+      "properties": {
+        "activityId": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 160 },
+        "module": { "type": "string", "maxLength": 80 },
+        "recordId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["success", "warning", "failed"] },
+        "details": { "type": "string", "maxLength": 500 },
+        "adminUid": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "module", "status", "adminUid", "timestamp"]
+    },
+    "StockUpdateLog": {
+      "title": "StockUpdateLog",
+      "description": "Admin-only weekly stock review confirmation entry.",
+      "type": "object",
+      "properties": {
+        "updateId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "itemsUpdated": { "type": "number" },
+        "adminUid": { "type": "string", "maxLength": 128 },
+        "confirmedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["summary", "itemsUpdated", "adminUid", "confirmedAt"]
+    },
+    "SyncLog": {
+      "title": "SyncLog",
+      "description": "Admin-only Google Sheets synchronization log.",
+      "type": "object",
+      "properties": {
+        "syncId": { "type": "string", "maxLength": 128 },
+        "operationType": { "type": "string", "enum": ["import", "export", "two_way", "create_sheet", "bulk_csv", "bulk_xlsx"] },
+        "startTime": { "type": "string", "maxLength": 60 },
+        "endTime": { "type": "string", "maxLength": 60 },
+        "totalRecords": { "type": "number" },
+        "successfulRecords": { "type": "number" },
+        "failedRecords": { "type": "number" },
+        "status": { "type": "string", "enum": ["success", "partial", "failed"] },
+        "errorDetails": { "type": "string", "maxLength": 1000 },
+        "adminUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["operationType", "status", "adminUid", "startTime"]
+    },
+    "SyncConflict": {
+      "title": "SyncConflict",
+      "description": "Admin-only pending sync conflict record.",
+      "type": "object",
+      "properties": {
+        "conflictId": { "type": "string", "maxLength": 128 },
+        "medicineId": { "type": "string", "maxLength": 128 },
+        "medicineName": { "type": "string", "maxLength": 180 },
+        "firestoreSnapshot": { "type": "object" },
+        "sheetSnapshot": { "type": "object" },
+        "status": { "type": "string", "enum": ["pending", "resolved_sheet", "resolved_firestore"] },
+        "detectedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["medicineId", "status", "detectedAt"]
+    }
+  },
+  "firestore": {
+    "/adminUsers/{uid}": { "schema": "AdminUser", "description": "Single authorized store admin record" },
+    "/settings/{settingId}": { "schema": "WebsiteSettings", "description": "Store settings documents (website, branding, contact, seo, workingHours, pwa, stockMeta, googleSheets)" },
+    "/licences/{licenceId}": { "schema": "Licence", "description": "Drug licence records" },
+    "/pharmacists/{pharmacistId}": { "schema": "Pharmacist", "description": "Registered pharmacist records" },
+    "/medicines/{medicineId}": { "schema": "Medicine", "description": "Medicine stock inventory" },
+    "/categories/{categoryId}": { "schema": "Category", "description": "Medicine categories" },
+    "/manufacturers/{manufacturerId}": { "schema": "Manufacturer", "description": "Pharmaceutical manufacturers" },
+    "/services/{serviceId}": { "schema": "ServiceItem", "description": "Pharmacy services" },
+    "/gallery/{imageId}": { "schema": "GalleryItem", "description": "Store gallery items" },
+    "/sections/{sectionId}": { "schema": "WebsiteSection", "description": "Dynamic custom website sections" },
+    "/navigation/{navigationId}": { "schema": "NavigationItem", "description": "Header navigation items" },
+    "/activities/{activityId}": { "schema": "ActivityLog", "description": "Admin activity logs (admin only)" },
+    "/stockUpdates/{updateId}": { "schema": "StockUpdateLog", "description": "Stock update history (admin only)" },
+    "/syncLogs/{syncId}": { "schema": "SyncLog", "description": "Google Sheets sync history (admin only)" },
+    "/syncConflicts/{conflictId}": { "schema": "SyncConflict", "description": "Two-way sync conflicts (admin only)" }
+  }
+}

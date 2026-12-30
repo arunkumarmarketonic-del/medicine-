@@ -1,0 +1,331 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net — default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'arunkumarmarketonic@gmail.com' ||
+        exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+      );
+    }
+
+    function optStr(d, k, max) {
+      return !(k in d) || (d[k] is string && d[k].size() <= max);
+    }
+
+    function optNum(d, k, minVal, maxVal) {
+      return !(k in d) || (d[k] is number && d[k] >= minVal && d[k] <= maxVal);
+    }
+
+    function optBool(d, k) {
+      return !(k in d) || (d[k] is bool);
+    }
+
+    function isPublicSetting(settingId) {
+      return settingId in ['website', 'branding', 'contact', 'seo', 'workingHours', 'pwa', 'stockMeta'];
+    }
+
+    // Entity validation blueprints
+    function isValidMedicine(d) {
+      return d.keys().hasAll(['medicineId', 'medicineName', 'availableQuantity', 'availabilityStatus', 'publicVisibility', 'updatedAt']) &&
+        d.keys().hasOnly([
+          'medicineId', 'medicineName', 'brandName', 'genericName', 'composition',
+          'manufacturer', 'category', 'strength', 'dosageForm', 'packSize',
+          'availableQuantity', 'stockUnit', 'availabilityStatus', 'mrp',
+          'batchNumber', 'expiryDate', 'ptr', 'ptc', 'prescriptionRequired',
+          'publicVisibility', 'updatedSource', 'lastSyncedAt', 'lastSyncedHash',
+          'createdAt', 'updatedAt'
+        ]) &&
+        d.medicineId is string && isValidId(d.medicineId) &&
+        d.medicineName is string && d.medicineName.size() >= 1 && d.medicineName.size() <= 180 &&
+        optStr(d, 'brandName', 140) &&
+        optStr(d, 'genericName', 180) &&
+        optStr(d, 'composition', 300) &&
+        optStr(d, 'manufacturer', 140) &&
+        optStr(d, 'category', 100) &&
+        optStr(d, 'strength', 60) &&
+        optStr(d, 'dosageForm', 60) &&
+        optStr(d, 'packSize', 60) &&
+        d.availableQuantity is number && d.availableQuantity >= 0 && d.availableQuantity <= 1000000 &&
+        optStr(d, 'stockUnit', 40) &&
+        d.availabilityStatus in ['Available', 'Limited Stock', 'Out of Stock', 'Expired'] &&
+        optNum(d, 'mrp', 0, 1000000) &&
+        optStr(d, 'batchNumber', 60) &&
+        optStr(d, 'expiryDate', 30) &&
+        optNum(d, 'ptr', 0, 1000000) &&
+        optNum(d, 'ptc', 0, 1000000) &&
+        optBool(d, 'prescriptionRequired') &&
+        d.publicVisibility is bool &&
+        (!( 'updatedSource' in d ) || d.updatedSource in ['Firebase_Admin', 'Google_Sheets', 'Bulk_Import']) &&
+        optStr(d, 'lastSyncedAt', 60) &&
+        optStr(d, 'lastSyncedHash', 128) &&
+        optStr(d, 'createdAt', 60) &&
+        d.updatedAt is string && d.updatedAt.size() <= 60;
+    }
+
+    function isValidLicence(d) {
+      return d.keys().hasAll(['licenceId', 'licenceNumber', 'licenceType', 'formNumber', 'publicVisibility', 'updatedAt']) &&
+        d.keys().hasOnly([
+          'licenceId', 'licenceNumber', 'licenceType', 'formNumber', 'holderName',
+          'issuingAuthority', 'issueDate', 'expiryDate', 'premisesAddress',
+          'documentUrl', 'imageUrl', 'verificationStatus', 'publicVisibility',
+          'displayOrder', 'updatedAt'
+        ]) &&
+        d.licenceId is string && isValidId(d.licenceId) &&
+        d.licenceNumber is string && d.licenceNumber.size() >= 1 && d.licenceNumber.size() <= 100 &&
+        d.licenceType is string && d.licenceType.size() <= 120 &&
+        d.formNumber is string && d.formNumber.size() <= 60 &&
+        optStr(d, 'holderName', 150) &&
+        optStr(d, 'issuingAuthority', 200) &&
+        optStr(d, 'issueDate', 30) &&
+        optStr(d, 'expiryDate', 30) &&
+        optStr(d, 'premisesAddress', 300) &&
+        optStr(d, 'documentUrl', 1000) &&
+        optStr(d, 'imageUrl', 1000) &&
+        (!( 'verificationStatus' in d ) || d.verificationStatus in ['pending_review', 'admin_verified', 'renewal_due']) &&
+        d.publicVisibility is bool &&
+        optNum(d, 'displayOrder', 0, 10000) &&
+        d.updatedAt is string && d.updatedAt.size() <= 60;
+    }
+
+    function isValidPharmacist(d) {
+      return d.keys().hasAll(['pharmacistId', 'fullName', 'registrationNumber', 'publicVisibility', 'updatedAt']) &&
+        d.keys().hasOnly([
+          'pharmacistId', 'fullName', 'photoUrl', 'registrationNumber',
+          'registrationCouncil', 'qualification', 'workingStatus', 'description',
+          'publicVisibility', 'displayOrder', 'updatedAt'
+        ]) &&
+        d.pharmacistId is string && isValidId(d.pharmacistId) &&
+        d.fullName is string && d.fullName.size() >= 1 && d.fullName.size() <= 120 &&
+        optStr(d, 'photoUrl', 1000) &&
+        d.registrationNumber is string && d.registrationNumber.size() >= 1 && d.registrationNumber.size() <= 80 &&
+        optStr(d, 'registrationCouncil', 160) &&
+        optStr(d, 'qualification', 120) &&
+        (!( 'workingStatus' in d ) || d.workingStatus in ['Active', 'On Leave', 'Inactive']) &&
+        optStr(d, 'description', 800) &&
+        d.publicVisibility is bool &&
+        optNum(d, 'displayOrder', 0, 10000) &&
+        d.updatedAt is string && d.updatedAt.size() <= 60;
+    }
+
+    function isValidCategory(d) {
+      return d.keys().hasAll(['categoryId', 'name', 'publicVisibility']) &&
+        d.keys().hasOnly(['categoryId', 'name', 'description', 'imageUrl', 'displayOrder', 'publicVisibility']) &&
+        d.categoryId is string && isValidId(d.categoryId) &&
+        d.name is string && d.name.size() >= 1 && d.name.size() <= 100 &&
+        optStr(d, 'description', 300) &&
+        optStr(d, 'imageUrl', 1000) &&
+        optNum(d, 'displayOrder', 0, 10000) &&
+        d.publicVisibility is bool;
+    }
+
+    function isValidManufacturer(d) {
+      return d.keys().hasAll(['manufacturerId', 'name', 'publicVisibility']) &&
+        d.keys().hasOnly(['manufacturerId', 'name', 'country', 'publicVisibility']) &&
+        d.manufacturerId is string && isValidId(d.manufacturerId) &&
+        d.name is string && d.name.size() >= 1 && d.name.size() <= 140 &&
+        optStr(d, 'country', 80) &&
+        d.publicVisibility is bool;
+    }
+
+    function isValidService(d) {
+      return d.keys().hasAll(['serviceId', 'title', 'description', 'publicVisibility', 'displayOrder']) &&
+        d.keys().hasOnly(['serviceId', 'title', 'description', 'icon', 'imageUrl', 'buttonText', 'buttonUrl', 'publicVisibility', 'displayOrder']) &&
+        d.serviceId is string && isValidId(d.serviceId) &&
+        d.title is string && d.title.size() >= 1 && d.title.size() <= 120 &&
+        d.description is string && d.description.size() <= 500 &&
+        optStr(d, 'icon', 50) &&
+        optStr(d, 'imageUrl', 1000) &&
+        optStr(d, 'buttonText', 60) &&
+        optStr(d, 'buttonUrl', 500) &&
+        d.publicVisibility is bool &&
+        d.displayOrder is number && d.displayOrder >= 0 && d.displayOrder <= 10000;
+    }
+
+    function isValidGallery(d) {
+      return d.keys().hasAll(['imageId', 'title', 'imageUrl', 'publicVisibility', 'displayOrder']) &&
+        d.keys().hasOnly(['imageId', 'title', 'description', 'category', 'imageUrl', 'publicVisibility', 'displayOrder']) &&
+        d.imageId is string && isValidId(d.imageId) &&
+        d.title is string && d.title.size() >= 1 && d.title.size() <= 120 &&
+        optStr(d, 'description', 300) &&
+        optStr(d, 'category', 60) &&
+        d.imageUrl is string && d.imageUrl.size() <= 1000 &&
+        d.publicVisibility is bool &&
+        d.displayOrder is number && d.displayOrder >= 0 && d.displayOrder <= 10000;
+    }
+
+    function isValidSection(d) {
+      return d.keys().hasAll(['sectionId', 'title', 'layoutType', 'publicVisibility', 'displayOrder']) &&
+        d.keys().hasOnly([
+          'sectionId', 'title', 'subtitle', 'description', 'imageUrl', 'icon',
+          'buttonText', 'buttonUrl', 'backgroundColor', 'textColor', 'layoutType',
+          'publicVisibility', 'displayOrder', 'isDraft'
+        ]) &&
+        d.sectionId is string && isValidId(d.sectionId) &&
+        d.title is string && d.title.size() >= 1 && d.title.size() <= 150 &&
+        optStr(d, 'subtitle', 200) &&
+        optStr(d, 'description', 1500) &&
+        optStr(d, 'imageUrl', 1000) &&
+        optStr(d, 'icon', 50) &&
+        optStr(d, 'buttonText', 60) &&
+        optStr(d, 'buttonUrl', 500) &&
+        optStr(d, 'backgroundColor', 20) &&
+        optStr(d, 'textColor', 20) &&
+        d.layoutType in ['centered', 'split-left', 'split-right', 'banner'] &&
+        d.publicVisibility is bool &&
+        d.displayOrder is number && d.displayOrder >= 0 && d.displayOrder <= 10000 &&
+        optBool(d, 'isDraft');
+    }
+
+    function isValidNavigation(d) {
+      return d.keys().hasAll(['navigationId', 'label', 'href', 'displayOrder', 'publicVisibility']) &&
+        d.keys().hasOnly(['navigationId', 'label', 'href', 'displayOrder', 'publicVisibility']) &&
+        d.navigationId is string && isValidId(d.navigationId) &&
+        d.label is string && d.label.size() >= 1 && d.label.size() <= 40 &&
+        d.href is string && d.href.size() >= 1 && d.href.size() <= 200 &&
+        d.displayOrder is number && d.displayOrder >= 0 && d.displayOrder <= 1000 &&
+        d.publicVisibility is bool;
+    }
+
+    function isValidAdminUser(d, uid) {
+      return d.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        d.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+        d.uid == uid &&
+        d.email is string && d.email.size() <= 200 &&
+        optStr(d, 'displayName', 120) &&
+        d.role == 'owner_admin' &&
+        d.createdAt is string && d.createdAt.size() <= 60;
+    }
+
+    // 1. Admin users (strictly admin-only)
+    match /adminUsers/{uid} {
+      allow get: if isValidId(uid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming(), uid);
+      allow update: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming(), uid);
+      allow delete: if false;
+    }
+
+    // 2. Store settings (public docs readable; googleSheets strictly admin-only)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (isPublicSetting(settingId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(settingId) && isAdmin() && incoming().keys().size() <= 40 && incoming().updatedAt is string && incoming().updatedAt.size() <= 60;
+      allow delete: if isValidId(settingId) && isAdmin() && settingId == 'googleSheets';
+    }
+
+    // 3. Public catalog collections (visitors see only publicVisibility == true)
+    match /medicines/{medicineId} {
+      allow get: if isValidId(medicineId) && (resource.data.publicVisibility == true || isAdmin());
+      allow list: if resource.data.publicVisibility == true || isAdmin();
+      allow create, update: if isValidId(medicineId) && isAdmin() && isValidMedicine(incoming()) && incoming().medicineId == medicineId;
+      allow delete: if isValidId(medicineId) && isAdmin();
+    }
+
+    match /licences/{licenceId} {
+      allow get: if isValidId(licenceId) && (resource.data.publicVisibility == true || isAdmin());
+      allow list: if resource.data.publicVisibility == true || isAdmin();
+      allow create, update: if isValidId(licenceId) && isAdmin() && isValidLicence(incoming()) && incoming().licenceId == licenceId;
+      allow delete: if isValidId(licenceId) && isAdmin();
+    }
+
+    match /pharmacists/{pharmacistId} {
+      allow get: if isValidId(pharmacistId) && (resource.data.publicVisibility == true || isAdmin());
+      allow list: if resource.data.publicVisibility == true || isAdmin();
+      allow create, update: if isValidId(pharmacistId) && isAdmin() && isValidPharmacist(incoming()) && incoming().pharmacistId == pharmacistId;
+      allow delete: if isValidId(pharmacistId) && isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (resource.data.publicVisibility == true || isAdmin());
+      allow list: if resource.data.publicVisibility == true || isAdmin();
+      allow create, update: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming()) && incoming().categoryId == categoryId;
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    match /manufacturers/{manufacturerId} {
+      allow get: if isValidId(manufacturerId) && (resource.data.publicVisibility == true || isAdmin());
+      allow list: if resource.data.publicVisibility == true || isAdmin();
+      allow create, update: if isValidId(manufacturerId) && isAdmin() && isValidManufacturer(incoming()) && incoming().manufacturerId == manufacturerId;
+      allow delete: if isValidId(manufacturerId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (resource.data.publicVisibility == true || isAdmin());
+      allow list: if resource.data.publicVisibility == true || isAdmin();
+      allow create, update: if isValidId(serviceId) && isAdmin() && isValidService(incoming()) && incoming().serviceId == serviceId;
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /gallery/{imageId} {
+      allow get: if isValidId(imageId) && (resource.data.publicVisibility == true || isAdmin());
+      allow list: if resource.data.publicVisibility == true || isAdmin();
+      allow create, update: if isValidId(imageId) && isAdmin() && isValidGallery(incoming()) && incoming().imageId == imageId;
+      allow delete: if isValidId(imageId) && isAdmin();
+    }
+
+    match /sections/{sectionId} {
+      allow get: if isValidId(sectionId) && (resource.data.publicVisibility == true || isAdmin());
+      allow list: if resource.data.publicVisibility == true || isAdmin();
+      allow create, update: if isValidId(sectionId) && isAdmin() && isValidSection(incoming()) && incoming().sectionId == sectionId;
+      allow delete: if isValidId(sectionId) && isAdmin();
+    }
+
+    match /navigation/{navigationId} {
+      allow get: if isValidId(navigationId) && (resource.data.publicVisibility == true || isAdmin());
+      allow list: if resource.data.publicVisibility == true || isAdmin();
+      allow create, update: if isValidId(navigationId) && isAdmin() && isValidNavigation(incoming()) && incoming().navigationId == navigationId;
+      allow delete: if isValidId(navigationId) && isAdmin();
+    }
+
+    // 4. Admin-only operational collections (zero public access)
+    match /activities/{activityId} {
+      allow get: if isValidId(activityId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(activityId) && isAdmin() && incoming().adminUid == request.auth.uid && incoming().action is string && incoming().action.size() <= 160;
+      allow update, delete: if false;
+    }
+
+    match /stockUpdates/{updateId} {
+      allow get: if isValidId(updateId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(updateId) && isAdmin() && incoming().adminUid == request.auth.uid && incoming().summary is string && incoming().summary.size() <= 400;
+      allow update, delete: if false;
+    }
+
+    match /syncLogs/{syncId} {
+      allow get: if isValidId(syncId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(syncId) && isAdmin() && incoming().adminUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /syncConflicts/{conflictId} {
+      allow get: if isValidId(conflictId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(conflictId) && isAdmin();
+    }
+  }
+}
