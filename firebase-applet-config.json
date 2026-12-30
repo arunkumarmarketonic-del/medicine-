@@ -3,6 +3,7 @@
   "appId": "1:1057329079140:web:01c490ca84f89acd771071",
   "apiKey": "AIzaSyAk-2bbUgUloJImrXccr6TYgDjmz-OQ9g0",
   "authDomain": "luminous-chess-r4flp.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-539e7cea-283a-4831-ace2-fd022a13297c",
   "storageBucket": "luminous-chess-r4flp.firebasestorage.app",
   "messagingSenderId": "1057329079140",
   "measurementId": "",
